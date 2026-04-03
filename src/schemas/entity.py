@@ -6,7 +6,7 @@ class Video(SQLModel):
     __tablename__ = "video"
 
     id: int =Field(default=None, primary_key=True)
-    objectname: str = Field(unique=True, index=True, description="MinIO里的文件路径")
+    object_name: str = Field(unique=True, index=True, description="MinIO里的文件路径")
     original_name: str
     unit_id: str = Field(index=True)
     offset: int = Field(default=0, description="视频抽帧偏移量")

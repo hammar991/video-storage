@@ -18,14 +18,13 @@ async def gen_video_presign(request: PresignRequest):
         object_name=request.objectname,
         expires_in=request.expires_in
     )
-    
-    # 创建数据库记录
-    from src.schemas.dto import CreateVideoDTO
+
     
     video_dto = CreateVideoDTO(
         object_name=request.object_name,
         original_name=request.original_name,
-        offset=request.offset
+        offset=request.offset,
+        unit_id=request.unit_id,
     )
     
     with get_db_session() as session:

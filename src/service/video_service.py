@@ -12,9 +12,8 @@ class VideoService:
 
     def create_video(self, video: CreateVideoDTO):
         entity = Video(
-            objectname = video.objectname,
+            object_name = video.object_name,
             original_name = video.original_name,
-            file_size = video.file_size,
             offset = video.offset,
         )
         self.session.add(entity)
