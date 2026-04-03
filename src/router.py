@@ -5,7 +5,7 @@ from src.adapter.s3 import S3Adapter
 from src.adapter.sql import get_db_session
 from src.service.video_service import VideoService
 from src.schemas.entity import Video
-from src.schemas.dto import PresignRequest, PresignResponse
+from src.schemas.dto import PresignRequest, PresignResponse,CreateVideoDTO
 
 router = APIRouter()
 s3_adapter = S3Adapter()
@@ -13,13 +13,28 @@ s3_adapter = S3Adapter()
 
 @router.post("/videos/presign", response_model=PresignResponse)
 async def gen_video_presign(request: PresignRequest):
+    # 生成预签名URL
     presigned_url = s3_adapter.get_presigned_url(
         object_name=request.objectname,
         expires_in=request.expires_in
     )
+    
+    # 创建数据库记录
+    from src.schemas.dto import CreateVideoDTO
+    
+    video_dto = CreateVideoDTO(
+        object_name=request.object_name,
+        original_name=request.original_name,
+        offset=request.offset
+    )
+    
+    with get_db_session() as session:
+        service = VideoService(session)
+        service.create_video(video_dto)
+    
     return PresignResponse(
         presigned_url=presigned_url,
-        objectname=request.objectname,
+        object_name=request.object_name,
         expires_in=request.expires_in
     )
 
