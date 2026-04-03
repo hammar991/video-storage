@@ -10,3 +10,12 @@ class CreateVideoDTO(BaseModel):
 class UpdateVideoDTO(BaseModel):
     objectname: str
     offset: int = 0
+
+class PresignRequest(BaseModel):
+    objectname: str
+    expires_in: int = 3600
+
+class PresignResponse(BaseModel):
+    presigned_url: str
+    objectname: str
+    expires_in: int
