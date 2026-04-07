@@ -17,6 +17,8 @@ class S3Adapter:
         self._client = Minio(**kwargs)
         self._bucket_name = SETTINGS.s3_bucket_name
         self.ensure_bucket_exist()
+        buckets = self._client.list_buckets()
+        print(f"成功连接，存储桶列表：{buckets}")
 
 
     def ensure_bucket_exist(self):
@@ -37,7 +39,7 @@ class S3Adapter:
                 object_name=object_name,
                 expires=timedelta(seconds=expires_in)
             )
-            logger.info(f"生成预签名URL: {object_name}")
+            logger.info(f"生成预签名URL: {object_name} \n {presigned_url}")
             return presigned_url
         except S3Error as e:
             logger.error(f"生成预签名URL失败: {e}")

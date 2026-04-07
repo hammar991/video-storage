@@ -1,6 +1,6 @@
 import requests
 import json
-from typing import Optional, List, Dict, Any
+from typing import List, Dict, Any
 
 class VideoStorageClient:
     def __init__(self, base_url: str = "http://localhost:8000"):
@@ -12,7 +12,7 @@ class VideoStorageClient:
         self.base_url = base_url
         self.session = requests.Session()
     
-    def generate_presigned_url(self, object_name: str, original_name: str, offset: int = 0, expires_in: int = 3600) -> Dict[str, Any]:
+    def generate_presigned_url(self, object_name: str, original_name: str, offset: int = 0, expires_in: int = 60) -> Dict[str, Any]:
         """生成预签名URL
         
         Args:
@@ -28,6 +28,7 @@ class VideoStorageClient:
         data = {
             "object_name": object_name,
             "original_name": original_name,
+            "unit_id":"qweqeqwe",
             "offset": offset,
             "expires_in": expires_in
         }

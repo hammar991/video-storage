@@ -14,12 +14,13 @@ class VideoService:
         entity = Video(
             object_name = video.object_name,
             original_name = video.original_name,
+            unit_id = video.unit_id,
             offset = video.offset,
         )
         self.session.add(entity)
 
     def update_video_offset(self, video: UpdateVideoDTO):
-        statement = select(Video).where(Video.objectname == video.objectname)
+        statement = select(Video).where(Video.object_name == video.object_name)
         try:
             resp = self.session.exec(statement).one()
             resp.offset = video.offset
