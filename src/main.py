@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request, Response
 from loguru import logger
 
 from src.router import router
-from src.schemas.entity import init_db
+from src.schemas.entity import init_db, Video
 from src.adapter.sql import engine
 
 

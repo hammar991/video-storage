@@ -7,9 +7,10 @@ from loguru import logger
 class S3Adapter:
     def __init__(self):
         kwargs = {
-            "endpoint_url": SETTINGS.s3_url,
+            "endpoint": SETTINGS.s3_url,
             "access_key":SETTINGS.s3_access_key,
             "secret_key":SETTINGS.s3_secret_key,
+            "secure" : False
         }
         logger.debug(f"S3 adapter init kwargs: {kwargs}")
 

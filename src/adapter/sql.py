@@ -5,7 +5,8 @@ from contextlib import contextmanager
 from loguru import logger
 
 engine = create_engine(
-    url=SETTINGS.sql_db_url
+    url=SETTINGS.sql_db_url,
+    echo=False,
 )
 
 @contextmanager
@@ -30,4 +31,3 @@ def get_db_session():
     except Exception as e:
         logger.error("无法创建session")
         logger.exception(e)
-
