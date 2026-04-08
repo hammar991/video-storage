@@ -12,11 +12,11 @@ class VideoStorageClient:
         self.base_url = base_url
         self.session = requests.Session()
     
-    def generate_presigned_url(self, object_name: str, original_name: str, offset: int = 0, expires_in: int = 60) -> Dict[str, Any]:
+    def generate_presigned_url(self, object_path: str, original_name: str, offset: int = 0, expires_in: int = 60) -> Dict[str, Any]:
         """生成预签名URL
         
         Args:
-            object_name: S3对象名称
+            object_path: S3对象名称
             original_name: 原始文件名
             offset: 视频抽帧偏移量
             expires_in: URL过期时间（秒）
@@ -26,7 +26,7 @@ class VideoStorageClient:
         """
         url = f"{self.base_url}/videos/presign"
         data = {
-            "object_name": object_name,
+            "object_path": object_path,
             "original_name": original_name,
             "unit_id":"qweqeqwe",
             "offset": offset,
@@ -73,7 +73,7 @@ class VideoStorageClient:
         # 测试生成预签名URL
         print("\n1. 测试生成预签名URL")
         presign_response = self.generate_presigned_url(
-            object_name="test-video.mp4",
+            object_path="test-video.mp4",
             original_name="测试视频.mp4",
             offset=0,
             expires_in=3600

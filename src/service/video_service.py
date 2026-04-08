@@ -12,7 +12,7 @@ class VideoService:
 
     def create_video(self, video: CreateVideoDTO):
         entity = Video(
-            object_name = video.object_name,
+            object_path = video.object_path,
             original_name = video.original_name,
             unit_id = video.unit_id,
             offset = video.offset,
@@ -20,7 +20,7 @@ class VideoService:
         self.session.add(entity)
 
     def update_video_offset(self, video: UpdateVideoDTO):
-        statement = select(Video).where(Video.object_name == video.object_name)
+        statement = select(Video).where(Video.object_path == video.object_path)
         try:
             resp = self.session.exec(statement).one()
             resp.offset = video.offset

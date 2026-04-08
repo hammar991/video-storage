@@ -15,13 +15,13 @@ s3_adapter = S3Adapter()
 async def gen_video_presign(request: PresignRequest):
     # 生成预签名URL
     presigned_url = s3_adapter.get_presigned_url(
-        object_name=request.object_name,
+        object_path=request.object_path,
         expires_in=request.expires_in
     )
 
     
     video_dto = CreateVideoDTO(
-        object_name=request.object_name,
+        object_path=request.object_path,
         original_name=request.original_name,
         offset=request.offset,
         unit_id=request.unit_id,
@@ -33,7 +33,7 @@ async def gen_video_presign(request: PresignRequest):
     
     return PresignResponse(
         presigned_url=presigned_url,
-        object_name=request.object_name,
+        object_path=request.object_path,
         expires_in=request.expires_in
     )
 
