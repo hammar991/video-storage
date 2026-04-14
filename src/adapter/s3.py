@@ -44,3 +44,17 @@ class S3Adapter:
         except S3Error as e:
             logger.error(f"生成预签名URL失败: {e}")
             raise
+
+    def put_presigned_url(self, object_name: str, expires_in: int = 3600) -> str:
+        try:
+            # 改为 presigned_put_object
+            presigned_url = self._client.presigned_put_object(
+                bucket_name=self._bucket_name,
+                object_name=object_name,
+                expires=timedelta(seconds=expires_in)
+            )
+            logger.info(f"生成预签名URL: {object_name} \n {presigned_url}")
+            return presigned_url
+        except S3Error as e:
+            logger.error(f"生成预签名URL失败: {e}")
+            raise
