@@ -12,14 +12,19 @@ s3_adapter = S3Adapter()
 
 
 @router.post("/videos/presign", response_model=PresignResponse)
-async def gen_video_presign(request: PresignRequest):
+async def gen_video_presign(request: PresignRequest, upload_auth: bool = True):
+
+    if upload_auth:
+        func = s3_adapter.put_presigned_url
+    else:
+        func = s3_adapter.get_presigned_url
+
     # 生成预签名URL
-    presigned_url = s3_adapter.get_presigned_url(
+    presigned_url = func(
         object_name=request.object_name,
         expires_in=request.expires_in
     )
 
-    
     video_dto = CreateVideoDTO(
         object_name=request.object_name,
         original_name=request.original_name,
