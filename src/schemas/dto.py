@@ -2,17 +2,17 @@ from pydantic import BaseModel
 
 
 class CreateVideoDTO(BaseModel):
-    object_path: str
+    object_name: str
     original_name: str
     unit_id: str
     offset: int = 0
 
 class UpdateVideoDTO(BaseModel):
-    object_path: str
+    object_name: str
     offset: int = 0
 
 class PresignRequest(BaseModel):
-    object_path: str
+    object_name: str
     original_name: str
     offset: int = 0
     unit_id: str
@@ -20,5 +20,5 @@ class PresignRequest(BaseModel):
 
 class PresignResponse(BaseModel):
     presigned_url: str
-    object_path: str
+    object_name: str
     expires_in: int

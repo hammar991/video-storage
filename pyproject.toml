@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "cryptography>=46.0.7",
     "fastapi>=0.135.2",
     "loguru>=0.7.3",
     "minio>=7.2.20",

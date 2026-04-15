@@ -5,7 +5,7 @@ from src.adapter.s3 import S3Adapter
 from src.adapter.sql import get_db_session
 from src.service.video_service import VideoService
 from src.schemas.entity import Video
-from src.schemas.dto import PresignRequest, PresignResponse,CreateVideoDTO
+from src.schemas.dto import PresignRequest, PresignResponse,CreateVideoDTO, UpdateVideoDTO
 
 router = APIRouter()
 s3_adapter = S3Adapter()
@@ -50,5 +50,20 @@ async def list_by_id(
 ):
     with get_db_session() as session:
         service = VideoService(session)
-        videos = service.list_videos(skip=skip, limit=limit)
-    return videos
+    return service.list_videos(skip=skip, limit=limit)
+
+
+
+@router.put("/videos/offset", response_model=Video)
+async def update_video_offset(request: UpdateVideoDTO):
+    """更新视频抽帧偏移量
+
+    Args:
+        request: 包含object_name和offset的更新数据
+
+    Returns:
+        更新后的Video对象
+    """
+    with get_db_session() as session:
+        service = VideoService(session)
+    return service.update_video_offset(request)

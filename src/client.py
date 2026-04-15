@@ -1,38 +1,33 @@
-import requests
-import json
+import mimetypes
+from loguru import logger
+
 from typing import List, Dict, Any
+from src.schemas.dto import PresignRequest
+
+import requests
 
 class VideoStorageClient:
-    def __init__(self, base_url: str = "http://localhost:8000"):
+    def __init__(self, base_url: str = "http://localhost:8005"):
         """初始化客户端
-        
+
         Args:
             base_url: API服务基础URL
         """
         self.base_url = base_url
         self.session = requests.Session()
-    
-    def generate_presigned_url(self, object_path: str, original_name: str, offset: int = 0, expires_in: int = 60) -> Dict[str, Any]:
+
+    def generate_presigned_url(self, data: PresignRequest ) -> Dict[str, Any]:
         """生成预签名URL
-        
-        Args:
-            object_path: S3对象名称
-            original_name: 原始文件名
-            offset: 视频抽帧偏移量
-            expires_in: URL过期时间（秒）
-            
-        Returns:
-            包含预签名URL的响应数据
         """
         url = f"{self.base_url}/videos/presign"
         data = {
-            "object_path": object_path,
-            "original_name": original_name,
-            "unit_id":"qweqeqwe",
-            "offset": offset,
-            "expires_in": expires_in
+            "object_name": data.object_name,
+            "original_name": data.original_name,
+            "unit_id":data.unit_id,
+            "offset": data.offset,
+            "expires_in":data.expires_in
         }
-        
+
         try:
             response = self.session.post(url, json=data)
             response.raise_for_status()
@@ -40,14 +35,35 @@ class VideoStorageClient:
         except requests.exceptions.RequestException as e:
             print(f"生成预签名URL失败: {e}")
             return {"error": str(e)}
-    
+
+
+    def upload_file_to_presigned_url(self, presigned_url: str, file_path: str, content_type: str='video/mp4') -> Dict[str, Any]:
+        """使用预签名URL上传本地文件"""
+        if content_type is None:
+            content_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
+
+        try:
+            with open(file_path, "rb") as file_obj:
+                response = self.session.put(
+                    presigned_url,
+                    data=file_obj,
+                    headers={"Content-Type": content_type},
+                    timeout=120,
+                )
+            response.raise_for_status()
+            return {"msg":"上传成功"}
+        except requests.exceptions.RequestException as e:
+            print(f"文件上传失败: {e}")
+            return {"uploaded": False, "error": str(e)}
+
+
     def list_videos(self, skip: int = 0, limit: int = 100) -> List[Dict[str, Any]]:
         """查询视频列表
-        
+
         Args:
             skip: 跳过记录数
             limit: 返回记录数
-            
+
         Returns:
             视频列表
         """
@@ -56,7 +72,7 @@ class VideoStorageClient:
             "skip": skip,
             "limit": limit
         }
-        
+
         try:
             response = self.session.get(url, params=params)
             response.raise_for_status()
@@ -64,36 +80,50 @@ class VideoStorageClient:
         except requests.exceptions.RequestException as e:
             print(f"查询视频列表失败: {e}")
             return []
-    
-    def test_all_endpoints(self):
-        """测试所有接口
-        """
-        print("=== 测试开始 ===")
-        
-        # 测试生成预签名URL
-        print("\n1. 测试生成预签名URL")
-        presign_response = self.generate_presigned_url(
-            object_path="test-video.mp4",
-            original_name="测试视频.mp4",
-            offset=0,
-            expires_in=3600
-        )
-        print(f"响应: {json.dumps(presign_response, indent=2, ensure_ascii=False)}")
-        
-        # 测试查询视频列表
-        print("\n2. 测试查询视频列表")
-        videos = self.list_videos(skip=0, limit=10)
-        print(f"视频数量: {len(videos)}")
-        if videos:
-            print("前3个视频:")
-            for video in videos[:3]:
-                print(json.dumps(video, indent=2, ensure_ascii=False))
-        
-        print("\n=== 测试结束 ===")
+
+    def update_video_offset(self, object_name: str, offset: int) -> Dict[str, Any]:
+        """更新视频抽帧偏移量"""
+        url = f"{self.base_url}/videos/offset"
+        data = {
+            "object_name": object_name,
+            "offset": offset
+        }
+
+        try:
+            response = self.session.put(url, json=data)
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            print(f"更新视频偏移量失败: {e}")
+            return {"error": str(e)}
 
 if __name__ == "__main__":
     # 创建客户端实例
     client = VideoStorageClient()
-    
+
+    file_path = "./111/111.mp4"
+    dst_path = "001.mp4"
+
+    data=PresignRequest(
+        object_name=dst_path,
+        original_name=file_path,
+        offset= 0,
+        unit_id= 'QAWEQSADOADQIAODQWDQWDWQD',
+        expires_in= 3600,
+    )
+
     # 运行测试
-    client.test_all_endpoints()
+    url = client.generate_presigned_url(data).get("presigned_url")
+    logger.success(f"预处理接口测试成功，url为：{url}")
+
+    aa = client.upload_file_to_presigned_url(
+        presigned_url=url,
+        file_path=file_path
+    )
+    logger.success(f"视频成功上传：{aa}")
+
+    bb = client.list_videos(skip=0, limit=100)
+    logger.success(f"list接口测试成功：{bb}")
+
+    cc = client.update_video_offset(dst_path, offset=111)
+    logger.success(f"update_offset接口测试成功：{cc}")
