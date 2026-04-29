@@ -15,4 +15,4 @@ RUN uv pip install -e .
 
 ENV PYTHONPATH=/app/src
 
-CMD ["uv", "run", "-m", "video_storage.main"]
+CMD ["uv", "run", "src/main.py"]
