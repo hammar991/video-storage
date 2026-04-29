@@ -1,4 +1,4 @@
-FROM 127.0.0.1:5000/ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+FROM 127.0.0.1:5000/ghcr.io/astral-sh/uv:python3.14-bookworm-slim
 
 WORKDIR /app
 
