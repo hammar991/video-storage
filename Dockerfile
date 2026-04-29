@@ -13,6 +13,6 @@ RUN uv sync
 COPY src/ ./src/
 RUN uv pip install -e .
 
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app
 
-CMD ["uv", "run", "src/main.py"]
+CMD ["uv", "run", "-m", "src.main"]
