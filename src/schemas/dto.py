@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CreateVideoDTO(BaseModel):
@@ -22,3 +22,18 @@ class PresignResponse(BaseModel):
     presigned_url: str
     object_name: str
     expires_in: int
+
+
+class VideoDownloadItem(BaseModel):
+    url: str
+    offset: int
+
+
+class VideoDownloadFailure(BaseModel):
+    object_name: str
+    error: str
+
+
+class VideosByUnitResponse(BaseModel):
+    items: list[VideoDownloadItem] = Field(default_factory=list)
+    failed_items: list[VideoDownloadFailure] = Field(default_factory=list)

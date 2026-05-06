@@ -5,7 +5,15 @@ from src.adapter.s3 import S3Adapter
 from src.adapter.sql import get_db_session
 from src.service.video_service import VideoService
 from src.schemas.entity import Video
-from src.schemas.dto import PresignRequest, PresignResponse,CreateVideoDTO, UpdateVideoDTO
+from src.schemas.dto import (
+    PresignRequest,
+    PresignResponse,
+    CreateVideoDTO,
+    UpdateVideoDTO,
+    VideoDownloadFailure,
+    VideoDownloadItem,
+    VideosByUnitResponse,
+)
 
 router = APIRouter()
 s3_adapter = S3Adapter()
@@ -51,6 +59,44 @@ async def list_by_id(
     with get_db_session() as session:
         service = VideoService(session)
     return service.list_videos(skip=skip, limit=limit)
+
+
+@router.get("/videos/by-unit", response_model=VideosByUnitResponse)
+async def list_videos_by_unit_id(
+    unit_id: str = Query(...),
+    expires_in: int = Query(3600, gt=0)
+):
+    with get_db_session() as session:
+        service = VideoService(session)
+        videos = service.get_video_by_unit_id(unit_id=unit_id)
+
+    items: list[VideoDownloadItem] = []
+    failed_items: list[VideoDownloadFailure] = []
+
+    for video in videos:
+        try:
+            url = s3_adapter.get_presigned_url(
+                object_name=video.object_name,
+                expires_in=expires_in,
+            )
+            items.append(
+                VideoDownloadItem(
+                    url=url,
+                    offset=video.offset,
+                )
+            )
+        except Exception as exc:
+            failed_items.append(
+                VideoDownloadFailure(
+                    object_name=video.object_name,
+                    error=str(exc),
+                )
+            )
+
+    return VideosByUnitResponse(
+        items=items,
+        failed_items=failed_items,
+    )
 
 
 

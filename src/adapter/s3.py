@@ -33,6 +33,7 @@ class S3Adapter:
             raise
 
     def get_presigned_url(self, object_name: str, expires_in: int = 3600) -> str:
+        """下载"""
         try:
             presigned_url = self._client.presigned_get_object(
                 bucket_name=self._bucket_name,
@@ -46,6 +47,7 @@ class S3Adapter:
             raise
 
     def put_presigned_url(self, object_name: str, expires_in: int = 3600) -> str:
+        """上传"""
         try:
             # 改为 presigned_put_object
             presigned_url = self._client.presigned_put_object(

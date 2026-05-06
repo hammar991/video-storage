@@ -61,3 +61,12 @@ class VideoService:
     def list_videos(self, skip: int = 0, limit: int = 100):
         statement = select(Video).offset(skip).limit(limit)
         return self.session.exec(statement).all()
+
+
+    def get_video_by_unit_id(self, unit_id:str):
+        statement = (
+            select(Video)
+            .where(Video.unit_id == unit_id)
+            .order_by(Video.created_at.desc())
+        )
+        return self.session.exec(statement).all()
