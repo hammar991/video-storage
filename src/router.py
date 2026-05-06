@@ -70,28 +70,28 @@ async def list_videos_by_unit_id(
         service = VideoService(session)
         videos = service.get_video_by_unit_id(unit_id=unit_id)
 
-    items: list[VideoDownloadItem] = []
-    failed_items: list[VideoDownloadFailure] = []
+        items: list[VideoDownloadItem] = []
+        failed_items: list[VideoDownloadFailure] = []
 
-    for video in videos:
-        try:
-            url = s3_adapter.get_presigned_url(
-                object_name=video.object_name,
-                expires_in=expires_in,
-            )
-            items.append(
-                VideoDownloadItem(
-                    url=url,
-                    offset=video.offset,
-                )
-            )
-        except Exception as exc:
-            failed_items.append(
-                VideoDownloadFailure(
+        for video in videos:
+            try:
+                url = s3_adapter.get_presigned_url(
                     object_name=video.object_name,
-                    error=str(exc),
+                    expires_in=expires_in,
                 )
-            )
+                items.append(
+                    VideoDownloadItem(
+                        url=url,
+                        offset=video.offset,
+                    )
+                )
+            except Exception as exc:
+                failed_items.append(
+                    VideoDownloadFailure(
+                        object_name=video.object_name,
+                        error=str(exc),
+                    )
+                )
 
     return VideosByUnitResponse(
         items=items,
